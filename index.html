@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora - Diseño de Imagen</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #f5f5f7;
+            padding: 20px;
+            transition: background 0.3s ease;
+        }
+
+        body.dark-mode {
+            background: #000000;
+        }
+
+        .calculator-container {
+            width: 100%;
+            max-width: 350px;
+            background: #1c1c1e;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .calculator-container.light-mode {
+            background: #ffffff;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .display {
+            padding: 40px 20px 20px 20px;
+            text-align: right;
+            background: #1c1c1e;
+            color: white;
+            position: relative;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            transition: background 0.3s ease;
+        }
+
+        .calculator-container.light-mode .display {
+            background: #ffffff;
+            color: #000000;
+        }
+
+        .calculation {
+            font-size: 24px;
+            color: #8e8e93;
+            margin-bottom: 10px;
+            min-height: 30px;
+            word-wrap: break-word;
+            transition: color 0.3s ease;
+        }
+
+        .calculator-container.light-mode .calculation {
+            color: #666666;
+        }
+
+        .result {
+            font-size: 64px;
+            font-weight: 300;
+            color: white;
+            line-height: 1;
+            word-wrap: break-word;
+            word-break: break-all;
+            transition: color 0.3s ease;
+        }
+
+        .calculator-container.light-mode .result {
+            color: #000000;
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            background: #3a3a3c;
+            padding: 10px;
+            transition: background 0.3s ease;
+        }
+
+        .calculator-container.light-mode .keypad {
+            background: #d1d1d6;
+        }
+
+        .key {
+            height: 75px;
+            border: none;
+            background: #2c2c2e;
+            color: white;
+            font-size: 28px;
+            font-weight: 400;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+        }
+
+        .calculator-container.light-mode .key {
+            background: #f2f2f7;
+            color: #000000;
+        }
+
+        .key:hover {
+            background: #3a3a3c;
+        }
+
+        .calculator-container.light-mode .key:hover {
+            background: #e5e5ea;
+        }
+
+        .key:active {
+            background: #4a4a4c;
+        }
+
+        .calculator-container.light-mode .key:active {
+            background: #d1d1d6;
+        }
+
+        .key.operator {
+            background: #ff9500;
+            color: white;
+            font-size: 32px;
+        }
+
+        .key.operator:hover {
+            background: #ffaa33;
+        }
+
+        .key.operator:active {
+            background: #ffbb55;
+        }
+
+        .key.equals {
+            background: #ff9500;
+            color: white;
+            font-size: 32px;
+        }
+
+        .key.clear {
+            background: #a5a5a5;
+            color: #000000;
+        }
+
+        .calculator-container.light-mode .key.clear {
+            background: #d1d1d6;
+            color: #000000;
+        }
+
+        .key.clear:hover {
+            background: #b5b5b5;
+        }
+
+        .calculator-container.light-mode .key.clear:hover {
+            background: #c7c7cc;
+        }
+
+        .key.clear:active {
+            background: #c5c5c5;
+        }
+
+        .calculator-container.light-mode .key.clear:active {
+            background: #b5b5b5;
+        }
+
+        .key.zero {
+            grid-column: span 2;
+            border-radius: 0 0 0 20px;
+        }
+
+        .key.equals {
+            border-radius: 0 0 20px 0;
+        }
+
+        .history-display {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 18px;
+            color: #8e8e93;
+            transition: color 0.3s ease;
+        }
+
+        .calculator-container.light-mode .history-display {
+            color: #666666;
+        }
+
+        .brand {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 14px;
+            color: #8e8e93;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .calculator-container.light-mode .brand {
+            color: #666666;
+        }
+
+        .brand i {
+            color: #ff9500;
+        }
+
+        /* Botón de tema en esquina inferior izquierda */
+        .theme-toggle {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #2c2c2e;
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .calculator-container.light-mode .theme-toggle {
+            background: #f2f2f7;
+            color: #000000;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        /* Para mantener la consistencia visual */
+        .key.number {
+            font-weight: 400;
+        }
+
+        /* Responsive */
+        @media (max-width: 400px) {
+            .calculator-container {
+                max-width: 100%;
+            }
+            
+            .key {
+                height: 70px;
+                font-size: 26px;
+            }
+            
+            .result {
+                font-size: 56px;
+            }
+            
+            .theme-toggle {
+                width: 36px;
+                height: 36px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body class="dark-mode">
+    <div class="calculator-container dark-mode" id="calculatorContainer">
+        <div class="display">
+            <div class="history-display" id="historyDisplay">
+                5634 + 465<br>
+                6099
+            </div>
+            <div class="brand">
+                <i class="fas fa-external-link-alt"></i> Visitar sitio
+            </div>
+            <div class="calculation" id="calculation">12 x 5000</div>
+            <div class="result" id="result">60 000</div>
+        </div>
+        
+        <div class="keypad" id="keypad">
+            <!-- Los botones se añadirán con JavaScript -->
+        </div>
+        
+        <!-- Botón de tema en esquina inferior izquierda -->
+        <button class="theme-toggle" id="themeToggle">
+            <i class="fas fa-moon"></i>
+        </button>
+    </div>
+
+    <script>
+        // Estado de la calculadora
+        const calculator = {
+            currentValue: '0',
+            previousValue: null,
+            operation: null,
+            waitingForNewValue: false,
+            calculationDisplay: '',
+            history: [],
+            isOperatorActive: false,
+            isDarkMode: true
+        };
+
+        // Elementos DOM
+        const resultElement = document.getElementById('result');
+        const calculationElement = document.getElementById('calculation');
+        const historyDisplayElement = document.getElementById('historyDisplay');
+        const keypadElement = document.getElementById('keypad');
+        const calculatorContainer = document.getElementById('calculatorContainer');
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+
+        // Configuración de botones exactamente como en la imagen
+        const buttons = [
+            { text: 'AC', class: 'clear', action: 'clear' },
+            { text: '+/-', class: 'clear', action: 'plusMinus' },
+            { text: '←', class: 'clear', action: 'delete' },
+            { text: '÷', class: 'operator', action: 'divide' },
+            { text: '7', class: 'number', action: '7' },
+            { text: '8', class: 'number', action: '8' },
+            { text: '9', class: 'number', action: '9' },
+            { text: '×', class: 'operator', action: 'multiply' },
+            { text: '4', class: 'number', action: '4' },
+            { text: '5', class: 'number', action: '5' },
+            { text: '6', class: 'number', action: '6' },
+            { text: '−', class: 'operator', action: 'subtract' },
+            { text: '1', class: 'number', action: '1' },
+            { text: '2', class: 'number', action: '2' },
+            { text: '3', class: 'number', action: '3' },
+            { text: '+', class: 'operator', action: 'add' },
+            { text: '0', class: 'number zero', action: '0' },
+            { text: '.', class: 'number', action: 'decimal' },
+            { text: '=', class: 'operator equals', action: 'equals' }
+        ];
+
+        // Inicializar la calculadora
+        function initCalculator() {
+            createKeypad();
+            updateDisplay();
+            loadHistory();
+            setupThemeToggle();
+            
+            // Event listener para teclado
+            document.addEventListener('keydown', handleKeyPress);
+            
+            // Inicializar con los valores de la imagen
+            calculator.currentValue = '60000';
+            calculator.calculationDisplay = '12 x 5000';
+            updateDisplay();
+            
+            // Cargar tema guardado
+            loadTheme();
+        }
+
+        // Configurar botón de tema
+        function setupThemeToggle() {
+            themeToggle.addEventListener('click', toggleTheme);
+            
+            // Actualizar icono según el tema
+            updateThemeIcon();
+        }
+
+        // Cambiar tema
+        function toggleTheme() {
+            calculator.isDarkMode = !calculator.isDarkMode;
+            
+            if (calculator.isDarkMode) {
+                calculatorContainer.classList.remove('light-mode');
+                calculatorContainer.classList.add('dark-mode');
+                body.classList.remove('light-mode');
+                body.classList.add('dark-mode');
+            } else {
+                calculatorContainer.classList.remove('dark-mode');
+                calculatorContainer.classList.add('light-mode');
+                body.classList.remove('dark-mode');
+                body.classList.add('light-mode');
+            }
+            
+            updateThemeIcon();
+            saveTheme();
+        }
+
+        // Actualizar icono del botón de tema
+        function updateThemeIcon() {
+            const icon = themeToggle.querySelector('i');
+            if (calculator.isDarkMode) {
+                icon.className = 'fas fa-moon';
+                themeToggle.title = 'Cambiar a modo claro';
+            } else {
+                icon.className = 'fas fa-sun';
+                themeToggle.title = 'Cambiar a modo oscuro';
+            }
+        }
+
+        // Guardar tema en localStorage
+        function saveTheme() {
+            localStorage.setItem('calculatorTheme', calculator.isDarkMode ? 'dark' : 'light');
+        }
+
+        // Cargar tema desde localStorage
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('calculatorTheme');
+            if (savedTheme === 'light') {
+                calculator.isDarkMode = false;
+                calculatorContainer.classList.remove('dark-mode');
+                calculatorContainer.classList.add('light-mode');
+                body.classList.remove('dark-mode');
+                body.classList.add('light-mode');
+            } else {
+                calculator.isDarkMode = true;
+                calculatorContainer.classList.remove('light-mode');
+                calculatorContainer.classList.add('dark-mode');
+                body.classList.remove('light-mode');
+                body.classList.add('dark-mode');
+            }
+            updateThemeIcon();
+        }
+
+        // Crear teclado
+        function createKeypad() {
+            keypadElement.innerHTML = '';
+            
+            buttons.forEach(button => {
+                const buttonElement = document.createElement('button');
+                buttonElement.className = `key ${button.class}`;
+                buttonElement.textContent = button.text;
+                buttonElement.dataset.action = button.action;
+                
+                buttonElement.addEventListener('click', function() {
+                    handleButtonClick(button.action);
+                });
+                
+                keypadElement.appendChild(buttonElement);
+            });
+        }
+
+        // Manejar clic en botones
+        function handleButtonClick(action) {
+            switch(action) {
+                // Números
+                case '0': case '1': case '2': case '3': case '4':
+                case '5': case '6': case '7': case '8': case '9':
+                    inputNumber(action);
+                    break;
+                    
+                // Operadores
+                case 'add':
+                    inputOperator('+');
+                    break;
+                case 'subtract':
+                    inputOperator('−');
+                    break;
+                case 'multiply':
+                    inputOperator('×');
+                    break;
+                case 'divide':
+                    inputOperator('÷');
+                    break;
+                    
+                // Operaciones especiales
+                case 'equals':
+                    calculateResult();
+                    break;
+                case 'clear':
+                    clearCalculator();
+                    break;
+                case 'delete':
+                    deleteLast();
+                    break;
+                case 'decimal':
+                    inputDecimal();
+                    break;
+                case 'plusMinus':
+                    togglePlusMinus();
+                    break;
+            }
+            
+            updateDisplay();
+            saveHistory();
+        }
+
+        // Manejar entrada de teclado
+        function handleKeyPress(event) {
+            const key = event.key;
+            
+            // Números
+            if (key >= '0' && key <= '9') {
+                inputNumber(key);
+            }
+            // Operadores
+            else if (key === '+') {
+                inputOperator('+');
+            }
+            else if (key === '-') {
+                inputOperator('−');
+            }
+            else if (key === '*' || key === 'x') {
+                inputOperator('×');
+            }
+            else if (key === '/') {
+                inputOperator('÷');
+            }
+            // Decimal
+            else if (key === '.' || key === ',') {
+                inputDecimal();
+            }
+            // Igual o Enter
+            else if (key === '=' || key === 'Enter') {
+                event.preventDefault();
+                calculateResult();
+            }
+            // Borrar o Escape
+            else if (key === 'Escape' || key === 'Delete') {
+                clearCalculator();
+            }
+            // Retroceso
+            else if (key === 'Backspace') {
+                deleteLast();
+            }
+            // Tecla T para cambiar tema
+            else if (key === 't' || key === 'T') {
+                toggleTheme();
+            }
+            
+            updateDisplay();
+            saveHistory();
+        }
+
+        // Entrada de números
+        function inputNumber(number) {
+            if (calculator.waitingForNewValue) {
+                calculator.currentValue = number;
+                calculator.waitingForNewValue = false;
+                calculator.isOperatorActive = false;
+            } else {
+                if (calculator.currentValue === '0' || calculator.isOperatorActive) {
+                    calculator.currentValue = number;
+                    calculator.isOperatorActive = false;
+                } else {
+                    calculator.currentValue += number;
+                }
+            }
+            
+            // Formatear el número con separadores de miles
+            formatNumber();
+        }
+
+        // Entrada de operadores
+        function inputOperator(operator) {
+            calculator.isOperatorActive = true;
+            
+            if (calculator.operation && !calculator.waitingForNewValue) {
+                calculateResult();
+            }
+            
+            calculator.previousValue = calculator.currentValue;
+            calculator.operation = operator;
+            calculator.waitingForNewValue = true;
+            
+            // Actualizar el display del cálculo
+            calculator.calculationDisplay = `${formatNumberForDisplay(calculator.previousValue)} ${operator}`;
+        }
+
+        // Calcular resultado
+        function calculateResult() {
+            if (!calculator.operation || calculator.waitingForNewValue) return;
+            
+            const prev = parseFloat(calculator.previousValue.replace(/ /g, ''));
+            const current = parseFloat(calculator.currentValue.replace(/ /g, ''));
+            let result;
+            
+            // Realizar la operación
+            switch(calculator.operation) {
+                case '+':
+                    result = prev + current;
+                    break;
+                case '−':
+                    result = prev - current;
+                    break;
+                case '×':
+                    result = prev * current;
+                    break;
+                case '÷':
+                    if (current === 0) {
+                        result = 'Error';
+                    } else {
+                        result = prev / current;
+                    }
+                    break;
+                default:
+                    return;
+            }
+            
+            // Formatear resultado
+            if (result === 'Error') {
+                calculator.currentValue = 'Error';
+            } else {
+                // Redondear para evitar errores de punto flotante
+                result = Math.round(result * 100000000) / 100000000;
+                calculator.currentValue = result.toString();
+                formatNumber();
+            }
+            
+            // Agregar al historial
+            addToHistory(`${calculator.previousValue} ${calculator.operation} ${formatNumberForDisplay(current)} = ${formatNumberForDisplay(result)}`);
+            
+            // Actualizar el display del cálculo
+            calculator.calculationDisplay = `${formatNumberForDisplay(calculator.previousValue)} ${calculator.operation} ${formatNumberForDisplay(current)} =`;
+            
+            // Resetear operación
+            calculator.operation = null;
+            calculator.waitingForNewValue = true;
+            calculator.previousValue = null;
+        }
+
+        // Formatear número con separadores de miles
+        function formatNumber() {
+            if (calculator.currentValue === 'Error') return;
+            
+            // Eliminar espacios existentes
+            let numStr = calculator.currentValue.replace(/ /g, '');
+            
+            // Separar parte entera y decimal
+            let parts = numStr.split('.');
+            let integerPart = parts[0];
+            let decimalPart = parts.length > 1 ? '.' + parts[1] : '';
+            
+            // Agregar separadores de miles
+            integerPart = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+            
+            calculator.currentValue = integerPart + decimalPart;
+        }
+
+        // Formatear número para mostrar en cálculo
+        function formatNumberForDisplay(num) {
+            let numStr = num.toString();
+            // Eliminar espacios existentes
+            numStr = numStr.replace(/ /g, '');
+            
+            // Separar parte entera y decimal
+            let parts = numStr.split('.');
+            let integerPart = parts[0];
+            let decimalPart = parts.length > 1 ? '.' + parts[1] : '';
+            
+            // Agregar separadores de miles
+            integerPart = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+            
+            return integerPart + decimalPart;
+        }
+
+        // Cambiar signo +/- (positivo/negativo)
+        function togglePlusMinus() {
+            if (calculator.currentValue !== '0' && calculator.currentValue !== 'Error') {
+                if (calculator.currentValue.startsWith('-')) {
+                    calculator.currentValue = calculator.currentValue.substring(1);
+                } else {
+                    calculator.currentValue = '-' + calculator.currentValue;
+                }
+                formatNumber();
+            }
+        }
+
+        // Entrada de decimal
+        function inputDecimal() {
+            if (calculator.waitingForNewValue) {
+                calculator.currentValue = '0.';
+                calculator.waitingForNewValue = false;
+            } else if (!calculator.currentValue.includes('.')) {
+                calculator.currentValue += '.';
+            }
+        }
+
+        // Borrar último carácter
+        function deleteLast() {
+            if (calculator.currentValue.length > 1) {
+                calculator.currentValue = calculator.currentValue.slice(0, -1);
+                // Si queda solo el signo negativo, convertirlo a 0
+                if (calculator.currentValue === '-') {
+                    calculator.currentValue = '0';
+                }
+                formatNumber();
+            } else {
+                calculator.currentValue = '0';
+            }
+        }
+
+        // Limpiar calculadora
+        function clearCalculator() {
+            calculator.currentValue = '0';
+            calculator.previousValue = null;
+            calculator.operation = null;
+            calculator.waitingForNewValue = false;
+            calculator.calculationDisplay = '';
+            calculator.isOperatorActive = false;
+        }
+
+        // Historial
+        function addToHistory(calculation) {
+            calculator.history.unshift(calculation);
+            
+            // Mantener solo los últimos 5 cálculos
+            if (calculator.history.length > 5) {
+                calculator.history.pop();
+            }
+            
+            updateHistoryDisplay();
+        }
+
+        function updateHistoryDisplay() {
+            if (calculator.history.length > 0) {
+                historyDisplayElement.innerHTML = calculator.history.slice(0, 2).join('<br>');
+            }
+        }
+
+        function loadHistory() {
+            // Cargar historial inicial de la imagen
+            calculator.history = [
+                '5634 + 465',
+                '6099'
+            ];
+            updateHistoryDisplay();
+        }
+
+        function saveHistory() {
+            // Guardar historial en localStorage
+            localStorage.setItem('calcHistory', JSON.stringify(calculator.history));
+        }
+
+        // Actualizar display
+        function updateDisplay() {
+            resultElement.textContent = calculator.currentValue;
+            calculationElement.textContent = calculator.calculationDisplay;
+            
+            // Cambiar el texto de AC a C cuando hay un número ingresado
+            const clearButton = document.querySelector('[data-action="clear"]');
+            if (clearButton) {
+                if (calculator.currentValue !== '0' || calculator.operation || calculator.previousValue) {
+                    clearButton.textContent = 'C';
+                } else {
+                    clearButton.textContent = 'AC';
+                }
+            }
+        }
+
+        // Inicializar la calculadora cuando se carga la página
+        window.addEventListener('DOMContentLoaded', initCalculator);
+    </script>
+</body>
+</html>
